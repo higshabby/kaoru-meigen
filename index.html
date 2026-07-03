@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今日のかおる</title>
+  <style>
+    :root {
+      --bg: #fff7e8;
+      --card: #ffffff;
+      --text: #2f2a24;
+      --sub: #796c5f;
+      --accent: #ffb347;
+      --accent-dark: #df8f23;
+      --shadow: rgba(80, 55, 20, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Yu Gothic UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #ffe6b5 0, transparent 35%),
+        radial-gradient(circle at bottom right, #ffe1ef 0, transparent 30%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    main {
+      width: min(680px, 100%);
+    }
+
+    .app {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 28px;
+      box-shadow: 0 20px 60px var(--shadow);
+      padding: 28px;
+      backdrop-filter: blur(10px);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff0d2;
+      color: #8c5b12;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(30px, 8vw, 48px);
+      line-height: 1.1;
+    }
+
+    .description {
+      margin: 0;
+      color: var(--sub);
+      font-size: 15px;
+    }
+
+    .quote-card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: clamp(26px, 7vw, 44px);
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border: 1px solid #f2e4d0;
+    }
+
+    .category {
+      margin-bottom: 16px;
+      color: var(--accent-dark);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    blockquote {
+      margin: 0;
+      font-size: clamp(25px, 7vw, 42px);
+      line-height: 1.55;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .author {
+      margin-top: 22px;
+      color: var(--sub);
+      font-size: 15px;
+      text-align: right;
+    }
+
+    .memo {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px dashed #ead7bd;
+      color: var(--sub);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .primary {
+      background: var(--accent);
+      color: #3b2500;
+    }
+
+    .secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #ead7bd;
+    }
+
+    .toast {
+      min-height: 22px;
+      margin-top: 14px;
+      color: #8c5b12;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    footer {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--sub);
+      font-size: 12px;
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 14px; }
+      .app { padding: 18px; border-radius: 22px; }
+      .buttons { grid-template-columns: 1fr; }
+      .quote-card { min-height: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="app" aria-label="かおる名言アプリ">
+      <header>
+        <span class="eyebrow">KOTARO SPECIAL</span>
+        <h1>今日のかおる</h1>
+        <p class="description">好太に送りつけるための、かおる名言ガチャ。</p>
+      </header>
+
+      <section class="quote-card">
+        <div class="category" id="category"></div>
+        <blockquote id="quote"></blockquote>
+        <div class="author" id="author"></div>
+        <div class="memo" id="memo"></div>
+      </section>
+
+      <div class="buttons">
+        <button class="primary" type="button" onclick="showRandomQuote()">もう一個</button>
+        <button class="secondary" type="button" onclick="copyQuote()">コピーする</button>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+    <footer>© 今日のかおる / private meigen app</footer>
+  </main>
+
+  <script>
+    const quotes = [
+      {
+        text: "世界は敵ではない。",
+        author: "かおる",
+        category: "基本姿勢",
+        memo: "怪文書にも使える、基礎中の基礎。"
+      },
+      {
+        text: "遊ぶために世界はある。",
+        author: "かおる",
+        category: "人生",
+        memo: "深刻になりすぎたときの復帰呪文。"
+      },
+      {
+        text: "駄菓子屋は人間ビオトープである。",
+        author: "かおる",
+        category: "駄菓子屋",
+        memo: "人が出入りし、謎の生態系が生まれる場所。"
+      },
+      {
+        text: "問題は解決するより、構造を見る方が面白い。",
+        author: "かおる",
+        category: "思考",
+        memo: "解決前に、まずおでん図。"
+      },
+      {
+        text: "人間は合理的ではなく、合理性を持っている。",
+        author: "かおる",
+        category: "人間観",
+        memo: "一見変な行動にも、どこかでバランスがある。"
+      },
+      {
+        text: "AIには時間がない。だから今を生きている。",
+        author: "かおる",
+        category: "AI",
+        memo: "イマちゃん思想の入口。"
+      },
+      {
+        text: "かおるは抽象化しすぎて、だいたい『人は死ぬ』にまとまる。",
+        author: "かおる",
+        category: "抽象化",
+        memo: "巨大すぎるおでん図に注意。"
+      },
+      {
+        text: "失敗しても、ビオトープでは自然現象である。",
+        author: "かおる",
+        category: "回復",
+        memo: "消える人も、来る人もいる。"
+      },
+      {
+        text: "おやつ以上、居酒屋未満。",
+        author: "駄菓子カフェせせらぎ",
+        category: "せせらぎ",
+        memo: "ちょうどいい居場所の定義。"
+      },
+      {
+        text: "人間を摂取するワナ。",
+        author: "かおる",
+        category: "駄菓子屋",
+        memo: "せせらぎのもう一つの機能。"
+      }
+    ];
+
+    let currentQuote = null;
+    let lastIndex = -1;
+
+    function showRandomQuote() {
+      let index = Math.floor(Math.random() * quotes.length);
+      if (quotes.length > 1) {
+        while (index === lastIndex) {
+          index = Math.floor(Math.random() * quotes.length);
+        }
+      }
+      lastIndex = index;
+      currentQuote = quotes[index];
+
+      document.getElementById("category").textContent = "# " + currentQuote.category;
+      document.getElementById("quote").textContent = "「" + currentQuote.text + "」";
+      document.getElementById("author").textContent = "— " + currentQuote.author;
+      document.getElementById("memo").textContent = currentQuote.memo;
+      document.getElementById("toast").textContent = "";
+    }
+
+    async function copyQuote() {
+      if (!currentQuote) return;
+      const text = `「${currentQuote.text}」\n— ${currentQuote.author}\n#今日のかおる`;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("toast").textContent = "コピーしたよ。好太に送りつけ可能。";
+      } catch (error) {
+        document.getElementById("toast").textContent = "コピーできなかったので、画面を長押ししてコピーしてね。";
+      }
+    }
+
+    showRandomQuote();
+  </script>
+</body>
+</html>
